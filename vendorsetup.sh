@@ -17,14 +17,14 @@
 #
 #     Please maintain this if you use this script or any part of it
 #
-FDEVICE="galaga"
+FDEVICE="Tetris"
 
 fox_get_target_device() {
-local chkdev=$(echo "$BASH_SOURCE" | grep -iw galaga)
+local chkdev=$(echo "$BASH_SOURCE" | grep -iw Tetris)
    if [ -n "$chkdev" ]; then
       FOX_BUILD_DEVICE="$FDEVICE"
    else
-      chkdev=$(set | grep BASH_ARGV | grep -iw galaga)
+      chkdev=$(set | grep BASH_ARGV | grep -iw Tetris)
       [ -n "$chkdev" ] && FOX_BUILD_DEVICE="$FDEVICE"
    fi
 }
@@ -37,14 +37,14 @@ if [ "$(echo "$1" | tr '[:upper:]' '[:lower:]')" = "$FDEVICE" -o "$FOX_BUILD_DEV
     # Locale
     export TW_DEFAULT_LANGUAGE="en"
     export LC_ALL="C"
-    export OF_DEFAULT_TIMEZONE="IST-5:30" # POSIX TZ: IST is UTC+5:30, so the sign is inverted
+    export OF_DEFAULT_TIMEZONE="BDT-6" # POSIX TZ: UTC+6, so the sign is inverted
 
     # Apparently Recommended exports?
     export FOX_USE_DATA_RECOVERY_FOR_SETTINGS=1
     export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
 
     # Device Specifics
-    export TARGET_DEVICE_ALT="Galaga, A001"
+    export TARGET_DEVICE_ALT="Tetris, A015"
     export FOX_AB_DEVICE=1
 
     # Behavior
@@ -57,7 +57,7 @@ if [ "$(echo "$1" | tr '[:upper:]' '[:lower:]')" = "$FDEVICE" -o "$FOX_BUILD_DEV
     # Lights
     export OF_FLASHLIGHT_ENABLE=1
     export OF_USE_GREEN_LED=0
-    export OF_FL_PATH1="/tmp/flashlight" # MTK flashlight_core is bridged to this dir by galaga_flashlight.sh
+    export OF_FL_PATH1="/tmp/flashlight" # MTK flashlight_core is bridged to this dir by Tetris_flashlight.sh
 
     # Display
     export OF_SCREEN_H=2400
@@ -88,10 +88,10 @@ if [ "$(echo "$1" | tr '[:upper:]' '[:lower:]')" = "$FDEVICE" -o "$FOX_BUILD_DEV
 
     # Version / maintainer
     export FOX_MAINTAINER_PATCH_VERSION="1"
-    export OF_MAINTAINER="AshBorn"
+    export OF_MAINTAINER="Amritorock"
 
     # Virtual A/B (dynamic partitions + vendor_boot recovery)
-    export FOX_TARGET_DEVICES="galaga,Galaga,A001"
+    export FOX_TARGET_DEVICES="Tetris,A015"
     export FOX_VIRTUAL_AB_DEVICE=1
     export FOX_VENDOR_BOOT_RECOVERY=1
     export OF_NO_REFLASH_CURRENT_ORANGEFOX=1

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Repack TWRP into the galaga vendor_boot two-fragment layout.
+# Repack TWRP into the Tetris vendor_boot two-fragment layout.
 # Fragment 0: stock platform minus stock recovery userspace.
 # Fragment 1: TWRP recovery root.
 # Usage: repack-stock-vendor-boot.sh [--permissive|--enforcing]
@@ -24,9 +24,9 @@ else
         top=$(cd "$script_dir/../../.." && pwd)
     fi
 fi
-device=$top/device/nothing/galaga
-product=$top/out/target/product/galaga
-work=$product/galaga-repack
+device=$top/device/nothing/Tetris
+product=$top/out/target/product/Tetris
+work=$product/Tetris-repack
 rm -rf "$work"; mkdir -p "$work"
 
 mkbootimg="python3 $top/system/tools/mkbootimg/mkbootimg.py"
@@ -104,10 +104,7 @@ platform_merged=$work/platform-merged.cpio
 cp "$platform_trimmed" "$platform_merged"
 if [ "${#missing[@]}" -gt 0 ]; then
     printf '%s\n' "${missing[@]}"
-    src_modules=$product/vendor_ramdisk/lib/modules
-    if [ ! -d "$src_modules" ]; then
-        src_modules=$device/prebuilt/modules/vendor_boot
-    fi
+    src_modules=$device/prebuilt/modules/vendor_boot
     mkdir -p "$work/platform-extra/lib/modules"
     added=0
     for m in "${missing[@]}"; do
@@ -115,7 +112,7 @@ if [ "${#missing[@]}" -gt 0 ]; then
             cp "$src_modules/$m" "$work/platform-extra/lib/modules/$m"
             added=$((added + 1))
         else
-            echo "WARNING: no source for $m" >&2
+            echo "ERROR: no source for $m" >&2; exit 1
         fi
     done
     if [ "$added" -gt 0 ]; then
@@ -143,12 +140,22 @@ if [ "${#missing[@]}" -gt 0 ]; then
         # Recovery init reads /lib/modules/modules.load.recovery and skips modules not listed there.
         # Keep the stock recovery set because it includes recovery-only modules.
         # Append only the device-specific modules in load order.
-        # The four charger modules are bootinfo dependencies and are listed explicitly.
+        # The charger modules are bootinfo dependencies and are listed explicitly.
         # Keep Trustonic modules out of first-stage loading, same as stock recovery.
         recovery_load=$work/platform-extra/lib/modules/modules.load.recovery
         cp "$platform_root/lib/modules/modules.load.recovery" "$recovery_load"
-        for m in nu2115_charger.ko sc8541_charger.ko sgm41606S_charger.ko \
-                 upm6720_charger.ko touchpanel_event_notify.ko bootinfo.ko ft3683g.ko; do
+        for m in nu2115_charger.ko \
+                 sc8541_charger.ko \
+                 sgm41606S_charger.ko \
+                 upm6720_charger.ko \
+                 touchpanel_event_notify.ko \
+                 bootinfo.ko \
+                 focaltech_tp.ko \
+                 mtk_peak_power_budget.ko \
+                 flashlight.ko \
+                 lm3644.ko \
+                 ocp81375.ko \
+                 sgm37864.ko; do
             grep -qx "$m" "$recovery_load" || echo "$m" >> "$recovery_load"
         done
         ( cd "$work/platform-extra" && find lib -print | cpio -o -H newc --owner=0:0 ) \
@@ -162,7 +169,8 @@ platform_frag=$work/platform.lz4
 lz4 -l -12 --favor-decSpeed -f "$platform_merged" "$platform_frag" >/dev/null
 echo "=== platform fragment: $(wc -c < "$platform_frag") bytes ==="
 
-vendor_cmdline='bootopt=64S3,32N2,64N2 log_buf_len=1M ignore_loglevel printk.devkmsg=on'
+vendor_cmdline='bootopt=64S3,32N2,64N2 initcall_debug=0 loglevel=0 log_buf_len=1024K kasan=off rcu_nocbs=all rcutree.enable_rcu_lazy bootconfig'
+printf '%s\n' androidboot.console=0 androidboot.init_fatal_reboot_target=recovery > "$work/bootconfig"
 if [ "$permissive" = 1 ]; then
     vendor_cmdline="$vendor_cmdline androidboot.selinux=permissive"
 fi
@@ -177,12 +185,13 @@ $mkbootimg \
     --dtb_offset 0x07C88000 \
     --vendor_cmdline "$vendor_cmdline" \
     --board '' \
+    --vendor_bootconfig "$work/bootconfig" \
     --dtb "$device/prebuilt/dtb/mt6878.dtb" \
     --ramdisk_type 1 --ramdisk_name '' --vendor_ramdisk_fragment "$platform_frag" \
     --ramdisk_type 2 --ramdisk_name recovery --vendor_ramdisk_fragment "$work/twrp.lz4" \
     --vendor_boot "$work/vendor_boot-unsigned.img"
 
-output=$product/vendor_boot-ofox-galaga.img
+output=$product/vendor_boot-ofox-Tetris.img
 cp "$work/vendor_boot-unsigned.img" "$output"
 
 # Zero-salt test AVB footer for unlocked bootloader use.

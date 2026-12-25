@@ -3,7 +3,7 @@
 # This device spoofs lock state in software. Set props to unlocked/orange for OTA installs.
 # In-memory only. No persist or partition writes.
 
-log() { echo "galaga_vbmeta_spoof: $*" > /dev/kmsg; }
+log() { echo "Tetris_vbmeta_spoof: $*" > /dev/kmsg; }
 
 setp() {
     name=$1

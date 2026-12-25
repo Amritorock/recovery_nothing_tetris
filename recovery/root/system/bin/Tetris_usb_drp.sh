@@ -16,7 +16,7 @@ while true; do
         echo 3 > "$ROLE"
     fi
     if [ "$state" != "$last" ]; then
-        echo "galaga_usb_drp: role $state" > /dev/kmsg
+        echo "Tetris_usb_drp: role $state" > /dev/kmsg
         last="$state"
     fi
     sleep 1

@@ -216,7 +216,7 @@ sgm41606S_charger.ko
 upm6720_charger.ko
 touchpanel_event_notify.ko
 bootinfo.ko
-ft3683g.ko
+focaltech_tp.ko
 mtk_peak_power_budget.ko
 flashlight.ko
 lm3644.ko

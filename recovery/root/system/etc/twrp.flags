@@ -1,5 +1,5 @@
 # Mount point     fstype      device                                  device2                     flags
-# Verified against the live device /dev/block/by-name map (Galaga, MT6878).
+# Verified against the live device /dev/block/by-name map (Tetris, MT6878).
 # A/B partitions use the base name + slotselect; TWRP appends _a/_b at runtime.
 
 # Data / metadata

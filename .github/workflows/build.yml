@@ -30,7 +30,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: galaga-recovery
+  group: Tetris-recovery
   cancel-in-progress: false
 
 jobs:
@@ -42,8 +42,8 @@ jobs:
       BUILD_MODE: ${{ github.event.inputs.build_mode || 'artifact' }}
       ON_TAG_EXISTS: ${{ github.event.inputs.on_tag_exists || 'skip' }}
       USE_CACHE: ${{ inputs.use_cache }}
-      DEVICE: galaga
-      LUNCH: fox_galaga-ap2a-eng
+      DEVICE: Tetris
+      LUNCH: fox_Tetris-ap2a-eng
       USE_CCACHE: "1"
       CCACHE_DIR: /tmp/ccache
       CCACHE_EXEC: /usr/bin/ccache
@@ -95,7 +95,7 @@ jobs:
       - name: Set executable modes
         run: |
           chmod 755 .github/script/repack-stock-vendor-boot.sh
-          chmod 755 recovery/root/system/bin/galaga_tee_prep.sh
+          chmod 755 recovery/root/system/bin/Tetris_tee_prep.sh
           chmod 755 recovery/root/vendor/bin/mcDriverDaemon
           find recovery/root/vendor/bin/hw -type f -exec chmod 755 {} +
 
@@ -197,7 +197,7 @@ jobs:
           set -eo pipefail
           mkdir -p artifacts release
           OUT="ofox/out/target/product/${DEVICE}"
-          IMG="$OUT/vendor_boot-ofox-galaga.img"
+          IMG="$OUT/vendor_boot-ofox-Tetris.img"
           if [ ! -f "$IMG" ]; then
             echo "Missing $IMG"
             exit 1
@@ -217,20 +217,26 @@ jobs:
 
           SHORT_SHA="${GITHUB_SHA::7}"
           ZIP=$(ls -1t "$OUT"/OrangeFox*.zip 2>/dev/null | head -n 1 || true)
+          FOX_VER=""
           if [ -n "$ZIP" ]; then
             ZIP_BASE="$(basename "$ZIP")"
-            ARTIFACT_NAME="${ZIP_BASE%.zip}-fox_${FOX_BRANCH}-${SHORT_SHA}"
+            FOX_VER=$(echo "$ZIP_BASE" | sed -nE 's/^OrangeFox-([^_-]+).*/\1/p')
           else
             echo "No OrangeFox zip found in $OUT"
             if [ "$BUILD_MODE" = "release" ]; then
               echo "ERROR: release mode requires an OrangeFox zip" >&2
               exit 1
             fi
-            ARTIFACT_NAME="$(basename "${IMG%.img}")-fox_${FOX_BRANCH}-${SHORT_SHA}"
           fi
 
+          RELEASE_NAME="OrangeFox-Unofficial-${DEVICE}-fox_${FOX_BRANCH}"
+          ARTIFACT_NAME="${RELEASE_NAME}-${SHORT_SHA}"
           RELEASE_TAG="fox_${FOX_BRANCH}-${PATCH_VERSION}"
-          RELEASE_TITLE="OrangeFox fox_${FOX_BRANCH} Build ${PATCH_VERSION} (${DEVICE})"
+          if [ -n "$FOX_VER" ]; then
+            RELEASE_TITLE="OrangeFox ${FOX_BRANCH} - ${FOX_VER} Build ${PATCH_VERSION} (Tetris)"
+          else
+            RELEASE_TITLE="OrangeFox ${FOX_BRANCH} - Build ${PATCH_VERSION} (Tetris)"
+          fi
 
           OUTPUT_MODE="$BUILD_MODE"
           RELEASE_EXISTS="false"
@@ -269,8 +275,8 @@ jobs:
           echo "TAG_EXISTS=$TAG_EXISTS" >> "$GITHUB_ENV"
 
           if [ "$OUTPUT_MODE" = "release" ]; then
-            RELEASE_ZIP="release/${ARTIFACT_NAME}.zip"
-            RELEASE_IMG="release/${ARTIFACT_NAME}.img"
+            RELEASE_ZIP="release/${RELEASE_NAME}.zip"
+            RELEASE_IMG="release/${RELEASE_NAME}.img"
             cp -f "$ZIP" "$RELEASE_ZIP"
             if ! unzip -l "$ZIP" recovery.img >/dev/null 2>&1; then
               echo "ERROR: recovery.img not found in $ZIP" >&2
@@ -335,24 +341,6 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "$RELEASE_TITLE" \
             --notes-file CHANGELOG.md
-
-      - name: Send to Telegram
-        if: success()
-        continue-on-error: true
-        env:
-          API_ID: ${{ secrets.API_ID }}
-          API_HASH: ${{ secrets.API_HASH }}
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          MAIN_BUILDS: ${{ secrets.MAIN_BUILDS }}
-          TEST_BUILDS: ${{ secrets.TEST_BUILDS }}
-          BUILD_MODE: ${{ env.OUTPUT_MODE }}
-          BRANCH_NAME: ${{ github.ref_name }}
-          REPO_SLUG: ${{ github.repository }}
-          SERVER_URL: ${{ github.server_url }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          python3 -m pip install --quiet telethon cryptg || python3 -m pip install --quiet telethon
-          python3 .github/script/notify-telegram.py
 
       - name: Drop existing cache entry
         if: success() && env.USE_CACHE == 'true'

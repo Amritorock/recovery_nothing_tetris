@@ -13,7 +13,7 @@ on fs && property:ro.debuggable=0
 
 on post-fs
     # OrangeFox reflashes recovery to the inactive vendor_boot slot using
-    # /dev/block/bootdevice/by-name/vendor_boot_<slot>, while galaga only
+    # /dev/block/bootdevice/by-name/vendor_boot_<slot>, while Tetris only
     # exposes by-name symlinks under /dev/block/by-name.
     mkdir /dev/block/bootdevice 0755 root root
     mkdir /dev/block/bootdevice/by-name 0777 root root
@@ -32,7 +32,7 @@ on post-fs && property:sys.usb.configfs=1
 on boot
     # Spoof lock/verified-boot props before OTA install. Avoids SPL-downgrade reject (ErrorCode 51).
     # In-memory only. Device lock state is software-spoofed.
-    exec u:r:recovery:s0 root root -- /system/bin/galaga_vbmeta_spoof.sh
+    exec u:r:recovery:s0 root root -- /system/bin/Tetris_vbmeta_spoof.sh
 
     # Create MTK preloader dm nodes so update_engine can resolve preloader_raw_*.
     # The binary lives in the recovery ramdisk (/system/bin), which is rootfs.
@@ -46,7 +46,7 @@ on boot
     symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
     symlink /dev/block/mapper/pl_a /dev/block/platform/bootdevice/by-name/preloader_raw_a
     symlink /dev/block/mapper/pl_b /dev/block/platform/bootdevice/by-name/preloader_raw_b
-    start galaga-flashlight
+    start tetris-flashlight
 
 on property:sys.usb.config=none && property:sys.usb.configfs=1
     write /config/usb_gadget/g1/UDC "none"
@@ -86,15 +86,16 @@ on property:twrp.modules.loaded=true
     chown system system /dev/teeperf
     chmod 0660 /dev/teeperf
     # Hold the Type-C port in dual role mode so OTG devices get VBUS.
-    start galaga-usb-drp
+    start tetris-usb-drp
     # The ramdisk vendor overlay lacks files that the stock partition has.
     mount erofs /dev/block/by-name/vendor /vendor ro
-    exec u:r:recovery:s0 root root -- /system/bin/galaga_tee_prep.sh
+    mount ext4 /dev/block/by-name/vendor /vendor ro
+    exec u:r:recovery:s0 root root -- /system/bin/Tetris_tee_prep.sh
     # Stock bootctrl is AIDL (IBootControl/default). update_engine_sideload needs
     # it to switch slots for A/B ZIP installs.
     start vendor.boot-default
 
-on property:galaga.tee.registry_ok=1
+on property:Tetris.tee.registry_ok=1
     start mobicore
 
 on property:init.svc.mobicore=running
@@ -169,8 +170,8 @@ service vendor.gatekeeper-default /vendor/bin/hw/android.hardware.gatekeeper-ser
     seclabel u:r:recovery:s0
 
 # Expose MTK flashlight_core as the <path>/brightness interface OrangeFox
-# expects. Runs until shutdown; see galaga_flashlight.sh.
-service galaga-flashlight /system/bin/sh /system/bin/galaga_flashlight.sh
+# expects. Runs until shutdown; see Tetris_flashlight.sh.
+service tetris-flashlight /system/bin/sh /system/bin/Tetris_flashlight.sh
     user root
     group root
     oneshot
@@ -178,7 +179,7 @@ service galaga-flashlight /system/bin/sh /system/bin/galaga_flashlight.sh
 
 # The tcpc driver drops the port back to sink when a device detaches.
 # This helper rewrites the role so the next OTG device still gets VBUS.
-service galaga-usb-drp /system/bin/sh /system/bin/galaga_usb_drp.sh
+service tetris-usb-drp /system/bin/sh /system/bin/Tetris_usb_drp.sh
     user root
     group root
     seclabel u:r:recovery:s0

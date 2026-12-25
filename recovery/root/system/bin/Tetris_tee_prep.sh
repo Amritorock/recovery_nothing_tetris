@@ -12,7 +12,7 @@ ROOTFS=/tee
 SRC=/mnt/vendor/persist/mcRegistry
 KEYBOX=/mnt/vendor/persist/keybox
 
-log() { echo "galaga_tee_prep: $*" > /dev/kmsg; }
+log() { echo "Tetris_tee_prep: $*" > /dev/kmsg; }
 
 mkdir -p "$PRIVATE" /tmp/mcRegistry /tmp/keybox "$ROOTFS" /persist
 
@@ -76,8 +76,8 @@ if [ "$(ls /tmp/mcRegistry | wc -l)" -gt 0 ] && mount -o bind /tmp/mcRegistry "$
         log "keybox empty, skipping bind"
     fi
     log "bound $(ls "$SRC" | wc -l) entries at $SRC"
-    setprop galaga.tee.registry_ok 1
+    setprop Tetris.tee.registry_ok 1
 else
     log "bind failed, not starting mobicore"
-    setprop galaga.tee.registry_ok 0
+    setprop Tetris.tee.registry_ok 0
 fi

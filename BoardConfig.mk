@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-DEVICE_PATH := device/nothing/galaga
-KERNEL_PATH := device/nothing/galaga/prebuilt
+DEVICE_PATH := device/nothing/Tetris
+KERNEL_PATH := device/nothing/Tetris/prebuilt
 
 # For building with minimal manifest
 ALLOW_MISSING_DEPENDENCIES := true
@@ -40,11 +40,11 @@ TARGET_CPU_VARIANT_RUNTIME := cortex-a78
 OVERRIDE_TARGET_FLATTEN_APEX := true
 
 # Bootloader
-TARGET_BOOTLOADER_BOARD_NAME := galaga
+TARGET_BOOTLOADER_BOARD_NAME := Tetris
 TARGET_NO_BOOTLOADER := true
 
 # Resolution
-TARGET_SCREEN_HEIGHT := 2392
+TARGET_SCREEN_HEIGHT := 2400
 TARGET_SCREEN_WIDTH := 1080
 
 # Display
@@ -63,16 +63,17 @@ BOARD_BOOT_HEADER_VERSION := 4
 BOARD_INIT_BOOT_HEADER_VERSION := 4
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_KERNEL_IMAGE_NAME := Image.gz
+BOARD_KERNEL_IMAGE_NAME := Image.lz4
 TARGET_FORCE_PREBUILT_KERNEL := true
 BOARD_KERNEL_BASE := 0x3FFF8000
 BOARD_PAGE_SIZE := 4096
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x26F08000
 BOARD_TAGS_OFFSET := 0x07C88000
-BOARD_DTB_SIZE := 340181
+BOARD_DTB_SIZE := 340109
 BOARD_DTB_OFFSET := 0x07C88000
-BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2 log_buf_len=1M ignore_loglevel printk.devkmsg=on
+BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2 initcall_debug=0 loglevel=0 log_buf_len=1024K kasan=off rcu_nocbs=all rcutree.enable_rcu_lazy bootconfig
+BOARD_BOOTCONFIG := androidboot.console=0 androidboot.init_fatal_reboot_target=recovery
 
 BOARD_MKBOOTIMG_ARGS += --vendor_cmdline "$(BOARD_VENDOR_CMDLINE)"
 BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_PAGE_SIZE) --board ""
@@ -91,7 +92,7 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD :=
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(KERNEL_PATH)/modules/vendor_boot/*.ko)
 
 # Partitions
-BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
+BOARD_FLASH_BLOCK_SIZE := 4096
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_HAS_LARGE_FILESYSTEM := true
@@ -120,7 +121,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/recovery.fstab
 
 # Crypto: FBE (file-based) v2 + metadata encryption (dm-default-key).
-# galaga uses an AIDL Trustonic KeyMint 3.0 / Gatekeeper stack; the TEE
+# Tetris uses an AIDL Trustonic KeyMint 3.0 / Gatekeeper stack; the TEE
 # userspace is brought up from init.recovery.mt6878.rc.
 BOARD_USES_METADATA_PARTITION := true
 TW_INCLUDE_CRYPTO := true
@@ -147,11 +148,11 @@ TW_EXCLUDE_TZDATA := true
 TW_EXCLUDE_LPDUMP := true
 TW_EXCLUDE_APEX := true
 TW_SCREEN_BLANK_ON_BOOT := true
-TW_CUSTOM_CPU_TEMP_PATH := "/sys/class/thermal/thermal_zone7/temp"
 TW_USE_LEGACY_BATTERY_SERVICES := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
-TW_MAX_BRIGHTNESS := 2047
+TW_MAX_BRIGHTNESS := 4095
+TW_DEFAULT_BRIGHTNESS := 1200
 TW_NO_SCREEN_BLANK := true
 TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"
 
